@@ -159,6 +159,41 @@ td:first-child{font-weight:900;white-space:nowrap}
 .sport{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
 .note{color:var(--muted);font-size:13px;margin-top:10px}
 button.btn.wide{grid-column:1/-1;align-items:center;border-color:#5a4a22}
+/* sign-in: welcome window and account window */
+.acctline{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.acctline span{color:var(--ink);font-size:14px}
+.acctline b{color:var(--gold)}
+button.btn.mini{padding:5px 12px;align-items:center}
+button.btn.mini b{font-size:14px}
+.abox{max-width:440px;margin:6vh auto 0;text-align:center}
+.abox h2{margin:0 0 6px;font-size:24px;font-weight:900}
+.abox p{margin:0 0 12px;color:var(--muted);font-size:14px;line-height:1.6}
+.abox .row{display:flex;flex-direction:column;gap:10px;margin:14px 0 6px}
+.abox button.btn{align-items:center;width:100%}
+.abox button.btn.g{background:#fff;color:#1f1f1f;border-color:#fff}
+.abox button.btn.g span{color:#555}
+.abox button.btn.g:hover{background:#eef1ff}
+.gmark{display:inline-block;width:18px;height:18px;vertical-align:-3px;margin-right:8px}
+.nick{width:100%;box-sizing:border-box;font-family:var(--font-body);font-size:20px;font-weight:900;text-align:center;color:var(--ink);background:var(--arena);border:2px solid var(--line);border-radius:10px;padding:10px 12px}
+.nick:focus{outline:none;border-color:var(--gold)}
+.nick::placeholder{color:#5c6494}
+.amsg{min-height:20px;color:#ff9f9f !important;font-size:13px !important;margin:6px 0 0 !important}
+.astate{padding:10px 12px;border-radius:10px;background:var(--arena);border:1px solid var(--line);color:var(--ink) !important;text-align:left}
+.astate small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.abox .sub{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+/* short screens (phones sideways): smaller menu so everything fits on the court */
+@media (max-height:520px){
+  .menu{gap:7px}
+  .menu .eyebrow,.menu p.hint{display:none}
+  .menu button.btn{padding:6px 9px}
+  .menu button.btn b{font-size:14px}
+  .menu button.btn span{display:none}
+  .menu .modes{gap:6px}
+  .menu button.btn.mini{padding:3px 10px}
+  .abox{margin-top:8px}
+  .abox h2{font-size:20px}
+  .abox p{margin-bottom:6px}
+}
 /* phones: two players on one phone is not designed yet, so 雙人合作 is hidden and 單人 takes the full row */
 body.touch #m-coop{display:none}
 body.touch #m-solo{grid-column:1/-1}
@@ -211,6 +246,7 @@ body.touch #m-solo{grid-column:1/-1}
         <p class="hint">11 分制 · 須領先 2 分 · Esc 暫停 · M 靜音 · 支援 PS5 手把</p>
         <p class="padinfo" id="padInfo" hidden></p>
         <p class="padinfo" id="ticketInfo"></p>
+        <p class="acctline"><span id="acctText">玩家：<b>P1</b></span><button class="btn mini" id="m-acct"><b>帳號</b></button></p>
         <p class="padinfo" id="fsTip" hidden>iPhone 想全螢幕：在 Safari 按下方「分享」→「加入主畫面」，之後從桌面的排球圖示打開</p>
       </div>
       <div class="menu" id="pauseView" hidden>
@@ -315,6 +351,46 @@ body.touch #m-solo{grid-column:1/-1}
     </div>
     <p class="note">地上的白圈是「沒有變化時」的預測落點。變化球會讓它騙人，這就是讀球的樂趣。</p>
   </section>
+</div>
+
+<div class="modal" id="welcome" hidden role="dialog" aria-modal="true" aria-labelledby="wTitle">
+  <div class="mbox abox">
+    <section id="wStep1">
+      <h2 id="wTitle">歡迎來到跨界排球</h2>
+      <p>想怎麼開始？</p>
+      <div class="row">
+        <button class="btn g" id="wGoogle"><b><svg class="gmark" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.8 6C12.3 13.6 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 7l7.4 5.7c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.4 0-11.7-4.1-13.6-9.8l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>用 Google 登入</b><span>手機、電腦都能用同一個帳號，抽到的東西不會不見</span></button>
+        <button class="btn" id="wGuest"><b>訪客開始</b><span>不用登入，資料先存在這台裝置，之後還能綁定 Google</span></button>
+      </div>
+      <p class="amsg" id="wMsg"></p>
+    </section>
+    <section id="wStep2" hidden>
+      <h2>幫自己取個名字</h2>
+      <p>會顯示在你的角色頭上。懶得取就直接按「開始」，名字會是 P1。</p>
+      <input class="nick" id="wNick" type="text" maxlength="8" placeholder="P1" autocomplete="off" enterkeyhint="done" aria-label="暱稱">
+      <div class="row"><button class="btn solo" id="wStart"><b>開始</b></button></div>
+    </section>
+  </div>
+</div>
+
+<div class="modal" id="acct" hidden role="dialog" aria-modal="true" aria-labelledby="aTitle">
+  <div class="mbox abox">
+    <h2 id="aTitle">帳號</h2>
+    <p class="astate" id="aState"></p>
+    <div class="sub">
+      <p>暱稱（最多 8 個字，空白就是 P1）</p>
+      <input class="nick" id="aNick" type="text" maxlength="8" placeholder="P1" autocomplete="off" enterkeyhint="done" aria-label="暱稱">
+      <div class="row"><button class="btn solo" id="aSaveNick"><b>儲存暱稱</b></button></div>
+    </div>
+    <div class="sub">
+      <div class="row">
+        <button class="btn g" id="aGoogle"><b><svg class="gmark" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.8 6C12.3 13.6 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 7l7.4 5.7c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.4 0-11.7-4.1-13.6-9.8l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>綁定 Google 帳號</b><span>綁定後，換手機或電腦登入同一個 Google 就有一樣的資料</span></button>
+        <button class="btn" id="aOut"><b>登出</b><span>這台裝置會回到全新的訪客</span></button>
+      </div>
+      <p class="amsg" id="aMsg"></p>
+    </div>
+    <div class="row"><button class="btn solo" id="aClose"><b>關閉</b></button></div>
+  </div>
 </div>
 
 <div class="modal" id="closet" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle">
@@ -1771,15 +1847,17 @@ function drawPlayer(c,p){
       if(good) text(c,'放開！',X(e[0]),Y(e[1])-28,15,'#8fe07a','center',900);
     }
   }
-  const label=p.ctrl?p.ctrl.toUpperCase():'CPU';
+  const label=p.ctrl?nameOf(p.ctrl):'CPU';
   const ty=Y(p.y)-100;
   c.globalAlpha=p.ctrl?1:.6;
   const tagCol=p.ctrl?((look&&look.jersey)||T.c):'rgba(10,12,30,.7)';
-  c.fillStyle=tagCol; rr(c,ox-19,ty-10,38,20,6); c.fill();
+  c.font='700 12px "Chakra Petch",sans-serif';
+  const tw=Math.max(38,Math.ceil(c.measureText(label).width)+14);
+  c.fillStyle=tagCol; rr(c,ox-tw/2,ty-10,tw,20,6); c.fill();
   if(p.ctrl){ c.beginPath(); c.moveTo(ox-6,ty+10); c.lineTo(ox+6,ty+10); c.lineTo(ox,ty+17); c.closePath(); c.fill(); }  // little arrow: this one is you
   c.font='700 12px "Chakra Petch",sans-serif'; c.fillStyle=p.ctrl&&look&&look.jersey&&isLight(look.jersey)?'#20244a':'#ffffff'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(label,ox,ty+1);
   c.globalAlpha=1;
-  if(p.item) drawItemIcon(c,ox+31,ty,p.item);
+  if(p.item) drawItemIcon(c,ox+tw/2+12,ty,p.item);
   if(p.ctrl&&!p.act&&canBlockNow(p)) text(c,(isTouch&&p.ctrl==='p1'?'按':p.ctrl==='p2'?'/':'G')+' 攔網',ox,ty-22,13,'#ff7a3d','center',900);
 }
 function drawSmear(c,p){
@@ -1896,7 +1974,7 @@ function drawHUD(c){
       text(c,pt.name,mx,y0+22,on?17:15,on?'#ffc94d':'#a3abcf','center',on?900:700);
     });
     const k=sv.ctrl==='p2'?'/ 切換球種 · . 發球':(isTouch?'按「換球種」切換 · 按「發球」發出':'G 切換球種 · F 發球');
-    text(c,sv.ctrl.toUpperCase()+' 發球　'+k,cx,y0+52,13,'#eef0ff','center',700);
+    text(c,nameOf(sv.ctrl)+' 發球　'+k,cx,y0+52,13,'#eef0ff','center',700);
   }
 }
 function render(){
@@ -2004,7 +2082,9 @@ document.getElementById('m-dex').addEventListener('click',()=>{ const el=documen
 cv.tabIndex=0;
 
 const playing=()=>S.overlay==='none'&&S.mode!=='demo';
+const typing=e=>{ const t=e.target; return !!t&&t.tagName==='INPUT'&&t.type==='text'; };
 window.addEventListener('keydown',e=>{
+  if(typing(e)) return;
   if(playing()&&GAME_CODES.has(e.code)) e.preventDefault();
   if(e.code==='Escape'){
     togglePause();
@@ -2014,7 +2094,7 @@ window.addEventListener('keydown',e=>{
   if(!e.repeat) tapped.add(e.code);
   keys.add(e.code);
 });
-window.addEventListener('keyup',e=>keys.delete(e.code));
+window.addEventListener('keyup',e=>{ if(!typing(e)) keys.delete(e.code); });
 // browsers only allow sound after a real click, key or touch — a controller button does not count,
 // so any of those (and switching back to this tab) turns sound on if it is still blocked
 const unlockAudio=()=>{ if(!AC||AC.state!=='running') audioOn(); };
@@ -2413,6 +2493,7 @@ function pollPads(){
 }
 function menuButtons(){ const v=views[S.overlay]; return v?[...v.querySelectorAll('button')].filter(b=>b.offsetParent!==null):[]; }
 function padFocus(d){
+  if(document.body.classList.contains('modal-open')) return;
   const bs=menuButtons(); if(!bs.length) return;
   document.body.classList.add('padnav');
   const i=bs.indexOf(document.activeElement);
@@ -2420,6 +2501,7 @@ function padFocus(d){
   try{ bs[n].focus({preventScroll:true}); }catch(e){}
 }
 function padClick(){
+  if(document.body.classList.contains('modal-open')) return;
   const bs=menuButtons(); if(!bs.length) return;
   document.body.classList.add('padnav');
   const el=bs.includes(document.activeElement)?document.activeElement:bs[0];
@@ -2504,10 +2586,17 @@ const isLight=hex=>{ const n=parseInt(hex.slice(1),16); return (0.299*(n>>16)+0.
 
 /* save data lives in this browser */
 const SAVE_KEY='crossover-volley-save';
-let SAVE=null;
-function persist(){ try{ localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE)); }catch(e){} }
-function loadSave(){
-  let s=null; try{ s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); }catch(e){}
+let SAVE=null, saveLoading=false, cloudPush=null;
+function persist(){
+  if(!saveLoading) delete SAVE.fresh;  // real play happened, so this copy is worth keeping
+  SAVE.rev=(SAVE.rev||0)+1;
+  try{ localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE)); }catch(e){}
+  if(cloudPush) cloudPush();
+}
+function nameOf(ctrl){ return ctrl==='p1'?((SAVE&&SAVE.nick)||'P1'):String(ctrl).toUpperCase(); }
+function loadSave(raw){
+  let s=null; try{ s=raw!==undefined?raw:JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); }catch(e){}
+  saveLoading=true;
   const blank={jersey:null,hat:null,glasses:null,band:null,pet:null};
   SAVE=Object.assign({matches:0,tickets:0,shards:0,gift:false,giftSeen:false,acc:{},pet:{},look:{p1:Object.assign({},blank),p2:Object.assign({},blank)}},s||{});
   SAVE.look.p1=Object.assign({},blank,SAVE.look.p1||{}); SAVE.look.p2=Object.assign({},blank,SAVE.look.p2||{});
@@ -2517,6 +2606,8 @@ function loadSave(){
     if(!SAVE.look.p1.pet) SAVE.look.p1.pet='teddy';
     persist();
   }
+  if(!s){ SAVE.fresh=true; persist(); }  // brand-new copy: only the welcome gifts, nothing played yet
+  saveLoading=false;
 }
 loadSave();
 function lookOf(ctrl){
@@ -2862,6 +2953,183 @@ for(const b of document.querySelectorAll('[data-pull]')) b.addEventListener('cli
 });
 document.getElementById('exch').addEventListener('click',()=>{ if(SAVE.shards<10) return; SAVE.shards-=10; SAVE.tickets++; persist(); updateWallet(); });
 updateWallet();
+
+/* ---- sign-in: Google or guest, a nickname, and one save shared by every device ----
+   Only works on the real website (top-level http/https page). Inside the Claude preview it stays a local guest. */
+const FB_CFG={apiKey:'AIzaSyDriYXDiQVDuWvy1sHx0nVDfsUNZ1YyzNM',authDomain:'crossover-volley.firebaseapp.com',projectId:'crossover-volley',
+  storageBucket:'crossover-volley.firebasestorage.app',messagingSenderId:'828673628163',appId:'1:828673628163:web:3b0d89cdd4741a7967d636'};
+const FB_URL='https://www.gstatic.com/firebasejs/10.12.2/';
+const canCloud=/^https?:$/.test(location.protocol)&&(()=>{ try{ return window.top===window; }catch(e){ return false; } })();
+const ACCT={fb:null,user:null,pending:null,mergeNext:false,signingOut:false,offline:false,pushT:0};
+const gid=id=>document.getElementById(id);
+const welcome=gid('welcome'), acctBox=gid('acct');
+function openModal(m){ m.hidden=false; document.body.classList.add('modal-open'); }
+function closeModal(m){ m.hidden=true; if(closet.hidden&&welcome.hidden&&acctBox.hidden) document.body.classList.remove('modal-open'); }
+function cleanNick(v){ return String(v||'').replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,8); }
+function say(id,t){ const e=gid(id); if(e) e.textContent=t||''; }
+
+// two copies of the same player's stuff (e.g. a guest who then signs in): keep the best of both
+function mergeSaves(a,b){
+  const m=JSON.parse(JSON.stringify(b));
+  for(const k of ['matches','tickets','shards']) m[k]=Math.max(a[k]||0,b[k]||0);
+  for(const k of ['acc','pet']){ m[k]=m[k]||{}; for(const id in (a[k]||{})) m[k][id]=Math.max(a[k][id]||0,m[k][id]||0); }
+  for(const k of ['gift','giftSeen','teddyGift','welcomed']) m[k]=!!(a[k]||b[k]);
+  if(!m.nick&&a.nick) m.nick=a.nick;
+  m.rev=Math.max(a.rev||0,b.rev||0)+1; delete m.fresh;
+  return m;
+}
+function adopt(s){
+  loadSave(JSON.parse(JSON.stringify(s)));
+  try{ localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE)); }catch(e){}
+  updateWallet(); refreshAcct();
+  if(!closet.hidden&&typeof renderLookPane==='function') renderLookPane();
+}
+async function pushNow(){
+  clearTimeout(ACCT.pushT); ACCT.pushT=0;
+  const u=ACCT.user; if(!ACCT.fb||!u||SAVE.owner!==u.uid) return;
+  const {fs,db}=ACCT.fb;
+  try{
+    await fs.setDoc(fs.doc(db,'players',u.uid),{name:String(SAVE.nick||''),save:JSON.parse(JSON.stringify(SAVE)),updatedAt:fs.serverTimestamp(),ver:1});
+    ACCT.offline=false;
+  }catch(e){ ACCT.offline=true; }
+  refreshAcct();
+}
+cloudPush=()=>{ const u=ACCT.user; if(!u||SAVE.owner!==u.uid) return; clearTimeout(ACCT.pushT); ACCT.pushT=setTimeout(pushNow,1500); };
+async function pullCloud(){
+  const u=ACCT.user; if(!ACCT.fb||!u) return;
+  const {fs,db}=ACCT.fb, uid=u.uid;
+  let snap;
+  try{ snap=await fs.getDoc(fs.doc(db,'players',uid)); }catch(e){ ACCT.offline=true; refreshAcct(); return; }
+  if(!ACCT.user||ACCT.user.uid!==uid) return;  // signed out or switched while waiting
+  ACCT.offline=false;
+  const cs=snap.exists()&&snap.data().save, local=SAVE, merge=ACCT.mergeNext; ACCT.mergeNext=false;
+  let push=false;
+  if(cs){
+    if(local.owner===uid){ if((cs.rev||0)>(local.rev||0)) adopt(cs); else if((local.rev||0)>(cs.rev||0)) push=true; }
+    else if(merge||(!local.owner&&!local.fresh)){ adopt(mergeSaves(local,cs)); push=true; }  // bring this device's progress along
+    else adopt(cs);  // a different player's account, or a brand-new device: use the account's save
+  } else push=true;   // account has nothing yet: this device's save becomes its save
+  if(SAVE.owner!==uid){ SAVE.owner=uid; push=true; try{ localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE)); }catch(e){} }
+  if(push) await pushNow();
+}
+async function onUser(u){
+  ACCT.user=u;
+  if(ACCT.signingOut) return;
+  if(!u){
+    if(SAVE.welcomed||ACCT.pending==='guest'){ try{ await ACCT.fb.au.signInAnonymously(ACCT.fb.auth); }catch(e){ ACCT.offline=true; } }
+    refreshAcct(); return;
+  }
+  await pullCloud();
+  refreshAcct();
+  if(!welcome.hidden){
+    if(ACCT.pending==='google'){ ACCT.pending=null; if(SAVE.nick) finishWelcome(SAVE.nick); else showStep2(); }
+    else if(!ACCT.pending&&SAVE.welcomed) closeModal(welcome);  // this account was set up before
+  }
+}
+async function fbLoad(){
+  const [app,au,fs]=await Promise.all(['firebase-app.js','firebase-auth.js','firebase-firestore-lite.js'].map(f=>import(FB_URL+f)));
+  const a=app.initializeApp(FB_CFG);
+  ACCT.fb={auth:au.getAuth(a),db:fs.getFirestore(a),au,fs};
+  refreshAcct();
+  try{ await au.getRedirectResult(ACCT.fb.auth); }catch(e){ try{ await googleErr(e,null); }catch(e2){ say('aMsg',errText(e2)); say('wMsg',errText(e2)); } }
+  au.onAuthStateChanged(ACCT.fb.auth,u=>{ onUser(u); });
+}
+function errText(e){
+  const c=(e&&e.code)||'';
+  if(c==='auth/network-request-failed') return '連不上網路，請確認網路後再試一次。';
+  if(c==='auth/unauthorized-domain') return '這個網址還不能用 Google 登入。';
+  if(c==='auth/too-many-requests') return '試太多次了，請等一下再試。';
+  return '登入沒有成功（'+(c||'未知錯誤')+'），請再試一次。';
+}
+// a Google account that already has its own save: switch to it and bring this guest's stuff along
+async function googleErr(e,prov){
+  const c=(e&&e.code)||'', {au,auth}=ACCT.fb;
+  if(c==='auth/credential-already-in-use'||c==='auth/email-already-in-use'){
+    const cred=au.GoogleAuthProvider.credentialFromError(e);
+    if(cred){ ACCT.mergeNext=true; await au.signInWithCredential(auth,cred); return true; }
+  }
+  if(prov&&(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment')){
+    const u=auth.currentUser;
+    if(u&&u.isAnonymous) await au.linkWithRedirect(u,prov); else await au.signInWithRedirect(auth,prov);
+    return false;
+  }
+  if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'||c==='auth/user-cancelled') return false;
+  throw e;
+}
+async function googleIn(msgId){
+  say(msgId,'');
+  if(!ACCT.fb){ say(msgId,canCloud?'還在連線，請等一下再按。':'這個版本不能登入，請到網站版。'); return false; }
+  const {au,auth}=ACCT.fb, prov=new au.GoogleAuthProvider();
+  prov.setCustomParameters({prompt:'select_account'});
+  if(ACCT.pushT) await pushNow();
+  try{
+    const u=auth.currentUser;
+    if(u&&u.isAnonymous){ await au.linkWithPopup(u,prov); await onUser(auth.currentUser); }  // same account, now with Google
+    else await au.signInWithPopup(auth,prov);
+    return true;
+  }catch(e){
+    try{ return await googleErr(e,prov); }catch(e2){ say(msgId,errText(e2)); return false; }
+  }
+}
+function refreshAcct(){
+  const u=ACCT.user, isG=!!(u&&!u.isAnonymous);
+  const t=gid('acctText'); t.textContent='玩家：';
+  const b=document.createElement('b'); b.textContent=nameOf('p1'); t.appendChild(b);
+  t.appendChild(document.createTextNode(isG?'　Google 帳號':'　訪客'));
+  const st=gid('aState'); st.textContent='';
+  const main=document.createElement('span'), small=document.createElement('small');
+  if(!canCloud){ main.textContent='訪客（這個版本不能登入）'; small.textContent='資料只存在這台裝置。想用 Google 登入，請到網站版 andy14liu-cell.github.io/crossover-volley'; }
+  else if(!ACCT.fb||(!u&&!ACCT.offline)){ main.textContent='連線中…'; small.textContent='連不上也沒關係，可以先玩，資料會先存在這台裝置。'; }
+  else if(isG){ main.textContent='Google 帳號：'+(u.email||u.displayName||''); small.textContent='手機、電腦登入同一個 Google，就是同一份資料。'; }
+  else { main.textContent='訪客'; small.textContent='資料只在這台裝置。綁定 Google 後，換手機或電腦也能用同一份資料。'; }
+  if(ACCT.offline&&canCloud) small.textContent+='（現在連不上網路，連上後會自動同步）';
+  st.append(main,small);
+  gid('aGoogle').hidden=!canCloud||isG;
+  gid('aOut').hidden=!isG;
+  gid('wGoogle').hidden=!canCloud;
+}
+function showStep2(){ gid('wStep1').hidden=true; gid('wStep2').hidden=false; const n=gid('wNick'); n.value=SAVE.nick||''; try{ n.focus(); }catch(e){} }
+function showWelcome(){ gid('wStep1').hidden=false; gid('wStep2').hidden=true; say('wMsg',''); openModal(welcome); if(!canCloud) showStep2(); }
+function finishWelcome(nick){
+  ACCT.pending=null; SAVE.nick=cleanNick(nick); SAVE.welcomed=true; persist();
+  closeModal(welcome); refreshAcct();
+}
+gid('wGoogle').addEventListener('click',async()=>{ ACCT.pending='google'; const ok=await googleIn('wMsg'); if(!ok&&ACCT.pending==='google') ACCT.pending=null; });
+gid('wGuest').addEventListener('click',()=>{
+  ACCT.pending='guest'; showStep2();
+  if(ACCT.fb&&!ACCT.fb.auth.currentUser) ACCT.fb.au.signInAnonymously(ACCT.fb.auth).catch(()=>{ ACCT.offline=true; });
+});
+gid('wStart').addEventListener('click',()=>finishWelcome(gid('wNick').value));
+gid('wNick').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); finishWelcome(gid('wNick').value); } });
+function openAcct(){ say('aMsg',''); gid('aNick').value=SAVE.nick||''; gid('aSaveNick').querySelector('b').textContent='儲存暱稱'; refreshAcct(); openModal(acctBox); try{ gid('aClose').focus({preventScroll:true}); }catch(e){} }
+function saveNick(){ SAVE.nick=cleanNick(gid('aNick').value); gid('aNick').value=SAVE.nick; persist(); refreshAcct(); gid('aSaveNick').querySelector('b').textContent='已儲存 ✓'; }
+gid('m-acct').addEventListener('click',openAcct);
+gid('aClose').addEventListener('click',()=>{ closeModal(acctBox); try{ gid('m-acct').focus({preventScroll:true}); }catch(e){} });
+gid('aSaveNick').addEventListener('click',saveNick);
+gid('aNick').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); saveNick(); } });
+gid('aNick').addEventListener('input',()=>{ gid('aSaveNick').querySelector('b').textContent='儲存暱稱'; });
+gid('aGoogle').addEventListener('click',()=>googleIn('aMsg'));
+gid('aOut').addEventListener('click',async()=>{
+  if(!ACCT.fb) return;
+  if(ACCT.pushT) await pushNow();       // make sure the latest is in the cloud first
+  ACCT.signingOut=true;
+  try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
+  loadSave(); updateWallet();           // this device starts over as a new guest
+  try{ await ACCT.fb.au.signOut(ACCT.fb.auth); }catch(e){}
+  ACCT.signingOut=false; ACCT.user=null;
+  closeModal(acctBox); refreshAcct(); showWelcome();
+});
+acctBox.addEventListener('click',e=>{ if(e.target===acctBox) gid('aClose').click(); });
+window.addEventListener('keydown',e=>{ if(e.code==='Escape'&&!acctBox.hidden){ e.stopImmediatePropagation(); gid('aClose').click(); } },true);
+document.addEventListener('visibilitychange',()=>{
+  if(!ACCT.user) return;
+  if(document.hidden){ if(ACCT.pushT) pushNow(); }
+  else pullCloud();   // played on another device meanwhile? pick that up
+});
+window.addEventListener('pagehide',()=>{ if(ACCT.pushT) pushNow(); });
+refreshAcct();
+if(!SAVE.welcomed) showWelcome();
+if(canCloud) fbLoad().catch(()=>{ ACCT.offline=true; refreshAcct(); });
 
 function boot(data){
   data=data||{};
