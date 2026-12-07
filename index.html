@@ -248,6 +248,7 @@ body.touch #m-solo{grid-column:1/-1}
         <p class="hint">11 分制 · 須領先 2 分 · Esc 暫停 · M 靜音 · 支援 PS5 手把</p>
         <p class="padinfo" id="padInfo" hidden></p>
         <p class="padinfo" id="ticketInfo"></p>
+        <p class="padinfo" id="testInfo" hidden>測試版：所有角色、配件、寵物、扣球特效都已解鎖，入場券補到 99 張</p>
         <p class="acctline"><span id="acctText">玩家：<b>P1</b></span><button class="btn mini" id="m-acct"><b>帳號</b></button></p>
         <p class="padinfo" id="fsTip" hidden>iPhone 想全螢幕：在 Safari 按下方「分享」→「加入主畫面」，之後從桌面的排球圖示打開</p>
       </div>
@@ -2976,6 +2977,10 @@ const PET_BY={}; for(const a of PETS) PET_BY[a.id]=a;
 const JERSEYS=[['#ff7a59','珊瑚'],['#4c8dff','鈷藍'],['#f5d547','檸檬'],['#4fd1a5','薄荷'],['#a77bff','紫羅蘭'],['#ff5fa2','桃紅'],['#ff9f1c','橘'],['#22c4e0','天青'],['#f2f2f2','白'],['#2a2d3a','黑']];
 const isLight=hex=>{ const n=parseInt(hex.slice(1),16); return (0.299*(n>>16)+0.587*((n>>8)&255)+0.114*(n&255))>170; };
 
+/* test copy (the Claude version, opened inside another page, or run on this computer): everything from the draws is unlocked
+   so every item can be checked. The real website is never a test copy. */
+const TEST_ALL=(()=>{ try{ if(window.top!==window) return true; }catch(e){ return true; }
+  return !/^https?:$/.test(location.protocol)||['localhost','127.0.0.1'].includes(location.hostname); })();
 /* save data lives in this browser */
 const SAVE_KEY='crossover-volley-save';
 let SAVE=null, saveLoading=false, cloudPush=null;
@@ -2999,10 +3004,15 @@ function loadSave(raw){
     persist();
   }
   if(!SAVE.chr.athlete) SAVE.chr.athlete=1;  // everyone starts with 熱血球員
+  if(TEST_ALL){  // test copy: own one of everything (new items added later are included automatically) and plenty of tickets
+    for(const [k,list] of [['acc',ACCS],['pet',PETS],['chr',CHARS],['fx',FXS]]) for(const it of list) SAVE[k][it.id]=Math.max(1,SAVE[k][it.id]||0);
+    if(SAVE.tickets<99) SAVE.tickets=99;
+  }
   if(!s){ SAVE.fresh=true; persist(); }  // brand-new copy: only the welcome gifts, nothing played yet
   saveLoading=false;
 }
 loadSave();
+if(TEST_ALL) document.getElementById('testInfo').hidden=false;
 function lookOf(ctrl){
   const l=SAVE&&SAVE.look[ctrl]; if(!l) return null;
   return {char:CHAR_BY[l.char]||CHARS[0], fx:FX_BY[l.fx]||null, jersey:l.jersey, hat:ACC_BY[l.hat]||null, glasses:ACC_BY[l.glasses]||null, band:ACC_BY[l.band]||null, pet:PET_BY[l.pet]||null};
