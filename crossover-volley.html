@@ -41,20 +41,20 @@ button.btn.solo{align-items:center}
 .joybase{position:absolute;left:calc(env(safe-area-inset-left,0px) + 100px);top:calc(100% - 100px - env(safe-area-inset-bottom,0px));width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.28);opacity:.55;transition:opacity .15s}
 .joybase.live{opacity:1}
 .joyknob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(255,255,255,.32);border:2px solid rgba(255,255,255,.65)}
-.btns{position:absolute;right:calc(env(safe-area-inset-right,0px) + 16px);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);width:230px;height:220px;pointer-events:none}
+.btns{position:absolute;right:calc(env(safe-area-inset-right,0px) + 18px);bottom:calc(env(safe-area-inset-bottom,0px) + 16px);width:186px;height:160px;pointer-events:none}
 .tb{position:absolute;pointer-events:auto;touch-action:none;border-radius:50%;font-family:var(--font-body);font-weight:900;color:#fff;border:2px solid rgba(255,255,255,.5);background:rgba(20,24,52,.62);display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.1;padding:4px;-webkit-tap-highlight-color:transparent}
 .tb.on{transform:scale(.93);filter:brightness(1.35)}
-.tb.main{right:0;bottom:0;width:98px;height:98px;font-size:18px;background:rgba(255,122,89,.58);border-color:#ffc2b0}
-.tb.s1{right:108px;bottom:4px;width:66px;height:66px;font-size:15px}
-.tb.s2{right:94px;bottom:86px;width:68px;height:68px;font-size:14px;background:rgba(76,141,255,.55);border-color:#bcd3ff}
+/* right thumb: hit and trick the same size side by side, item centred above them (jump = push the stick up) */
+.tb.main{right:0;bottom:0;width:86px;height:86px;font-size:17px;background:rgba(255,122,89,.58);border-color:#ffc2b0}
+.tb.s2{right:100px;bottom:0;width:86px;height:86px;font-size:16px;background:rgba(76,141,255,.55);border-color:#bcd3ff}
 .tb.s2.ready{box-shadow:0 0 0 3px rgba(255,201,77,.75)}
-.tb.s3{right:12px;bottom:112px;width:60px;height:60px;font-size:13px;background:rgba(255,201,77,.35);border-color:#ffe29a}
+.tb.s3{right:63px;bottom:100px;width:60px;height:60px;font-size:13px;background:rgba(255,201,77,.35);border-color:#ffe29a}
 .tb.empty{opacity:.38}
 .tcpause{position:absolute;left:calc(env(safe-area-inset-left,0px) + 12px);top:calc(env(safe-area-inset-top,0px) + 58px);pointer-events:auto;width:42px;height:42px;border-radius:10px;background:rgba(9,11,28,.7);border:1px solid rgba(255,255,255,.3);color:#fff;font-weight:900;font-family:var(--font-display)}
 .rotate{display:none}
 body.mplay{overflow:hidden}
 body.mplay .stage{position:fixed;inset:0;width:100%;height:100%;max-width:none;aspect-ratio:auto;border-radius:0;box-shadow:none;z-index:50;background:#05060f}
-body.mplay .stage canvas{inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100%,calc(100vh * 1140 / 620));height:auto;aspect-ratio:1140/620}
+body.mplay .stage canvas{inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100%,calc(100vh * 1140 / 620));width:min(100%,calc(100dvh * 1140 / 620));height:auto;aspect-ratio:1140/620}
 @media (orientation:portrait){body.mplay .rotate{display:flex;position:absolute;inset:0;z-index:20;align-items:center;justify-content:center;background:rgba(5,6,15,.94);color:#fff;font-weight:900;font-size:18px;text-align:center;padding:24px;pointer-events:auto}}
 [hidden]{display:none!important}
 body{margin:0}
@@ -195,6 +195,7 @@ button.btn.wide{grid-column:1/-1;align-items:center;border-color:#5a4a22}
         <p class="hint">11 分制 · 須領先 2 分 · Esc 暫停 · M 靜音 · 支援 PS5 手把</p>
         <p class="padinfo" id="padInfo" hidden></p>
         <p class="padinfo" id="ticketInfo"></p>
+        <p class="padinfo" id="fsTip" hidden>iPhone 想全螢幕：在 Safari 按下方「分享」→「加入主畫面」，之後從桌面的排球圖示打開</p>
       </div>
       <div class="menu" id="pauseView" hidden>
         <h2>暫停</h2>
@@ -218,7 +219,6 @@ button.btn.wide{grid-column:1/-1;align-items:center;border-color:#5a4a22}
       <div class="joyzone" id="joyZone" aria-label="移動搖桿"><div class="joybase" id="joyBase"><div class="joyknob" id="joyKnob"></div></div></div>
       <div class="btns">
         <button class="tb main" id="tbHit" data-k="TH">觸球</button>
-        <button class="tb s1" data-k="TU">跳</button>
         <button class="tb s2" id="tbTrick" data-k="TT">花式</button>
         <button class="tb s3 empty" id="tbItem" data-k="TI">道具</button>
       </div>
@@ -2273,6 +2273,13 @@ buildDex();
 /* ---------- mobile: floating joystick on the left, skill buttons on the right ---------- */
 const isTouch=(()=>{ try{ return matchMedia('(pointer:coarse)').matches; }catch(e){ return false; } })();
 const tc=document.getElementById('tc');
+// iPhone Safari never lets a web page go full screen; only a home-screen icon opens without the browser bars
+(()=>{
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  let topLevel=true; try{ topLevel=window.top===window; }catch(e){ topLevel=false; }
+  const home=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches);
+  const el=document.getElementById('fsTip'); if(el) el.hidden=!(ios&&topLevel&&!home);
+})();
 function enterMobile(){
   if(!isTouch) return;
   document.body.classList.add('mplay'); tc.hidden=false; lastLabels='';
