@@ -38,15 +38,15 @@ button.btn.solo{align-items:center}
 .tc{position:absolute;inset:0;z-index:5;pointer-events:none;user-select:none;-webkit-user-select:none}
 .mplay .overlay:not([hidden]) ~ .tc{display:none}
 .joyzone{position:absolute;left:0;top:0;bottom:0;width:46%;pointer-events:auto;touch-action:none}
-.joybase{position:absolute;left:calc(env(safe-area-inset-left,0px) + 100px);top:calc(100% - 100px - env(safe-area-inset-bottom,0px));width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.28);opacity:.55;transition:opacity .15s}
+.joybase{position:absolute;left:calc(env(safe-area-inset-left,0px) + 100px);top:calc(100% - 100px - env(safe-area-inset-bottom,0px));width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.28);opacity:0;transition:opacity .12s}
 .joybase.live{opacity:1}
 .joyknob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(255,255,255,.32);border:2px solid rgba(255,255,255,.65)}
 .btns{position:absolute;right:calc(env(safe-area-inset-right,0px) + 18px);bottom:calc(env(safe-area-inset-bottom,0px) + 16px);width:186px;height:160px;pointer-events:none}
 .tb{position:absolute;pointer-events:auto;touch-action:none;border-radius:50%;font-family:var(--font-body);font-weight:900;color:#fff;border:2px solid rgba(255,255,255,.5);background:rgba(20,24,52,.62);display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.1;padding:4px;-webkit-tap-highlight-color:transparent}
 .tb.on{transform:scale(.93);filter:brightness(1.35)}
-/* right thumb: hit and trick the same size side by side, item centred above them (jump = push the stick up) */
-.tb.main{right:0;bottom:0;width:86px;height:86px;font-size:17px;background:rgba(255,122,89,.58);border-color:#ffc2b0}
-.tb.s2{right:100px;bottom:0;width:86px;height:86px;font-size:16px;background:rgba(76,141,255,.55);border-color:#bcd3ff}
+/* right thumb: trick (outer) and hit the same size side by side, item centred above them (jump = push the stick up) */
+.tb.main{right:100px;bottom:0;width:86px;height:86px;font-size:17px;background:rgba(255,122,89,.58);border-color:#ffc2b0}
+.tb.s2{right:0;bottom:0;width:86px;height:86px;font-size:16px;background:rgba(76,141,255,.55);border-color:#bcd3ff}
 .tb.s2.ready{box-shadow:0 0 0 3px rgba(255,201,77,.75)}
 .tb.s3{right:63px;bottom:100px;width:60px;height:60px;font-size:13px;background:rgba(255,201,77,.35);border-color:#ffe29a}
 .tb.empty{opacity:.38}
@@ -146,6 +146,9 @@ td:first-child{font-weight:900;white-space:nowrap}
 .sport{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
 .note{color:var(--muted);font-size:13px;margin-top:10px}
 button.btn.wide{grid-column:1/-1;align-items:center;border-color:#5a4a22}
+/* phones: two players on one phone is not designed yet, so 雙人合作 is hidden and 單人 takes the full row */
+body.touch #m-coop{display:none}
+body.touch #m-solo{grid-column:1/-1}
 .dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
 .mv{background:var(--arena);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
 .mv.new{border-color:#6b5520}
@@ -239,7 +242,7 @@ button.btn.wide{grid-column:1/-1;align-items:center;border-color:#5a4a22}
         <span>花式</span><span><kbd>G</kbd></span><span><kbd>/</kbd> 或 <kbd>O</kbd></span>
         <span>道具</span><span><kbd>H</kbd></span><span><kbd>,</kbd> 或 <kbd>P</kbd></span>
       </div>
-      <p class="note">手機：開始比賽會自動切成橫向全螢幕，左半邊任何地方按住拖曳就是搖桿（往上推＝跳、往下拉＝下），右邊按鈕的名稱會隨情況變成能出的招。</p>
+      <p class="note">手機：開始比賽會自動切成橫向全螢幕，左半邊任何地方按住拖曳就是搖桿，搖桿平常是隱藏的，手指按下才出現（往上推＝跳、往下拉＝下），右邊按鈕的名稱會隨情況變成能出的招。</p>
       <p class="note">單人模式兩組按鍵都能用。發球時按「花式」切換球種、按「觸球」發球。扣球時按住「往前」打深、「往後」打短。每場開始兩隊各有 1 格熱度，可以直接試倒掛金鉤。</p>
     </section>
     <section class="card">
@@ -569,7 +572,7 @@ function newMatch(mode){
     coop:'P1：WASD＋F/G　P2：方向鍵＋. /　同隊合作',
     versus:'P1：WASD＋F/G　P2：方向鍵＋. /',
   };
-  S.hint = hints[mode] ? {text:isTouch?'左邊搖桿移動（往上推＝跳、往下拉＝下）· 右邊按鈕的名稱會隨情況變成能出的招':hints[mode],t:8} : null;
+  S.hint = hints[mode] ? {text:isTouch?'左半邊按住拖曳＝搖桿（往上推＝跳、往下拉＝下）· 右邊按鈕的名稱會隨情況變成能出的招':hints[mode],t:8} : null;
   setupServe();
 }
 const isServer=p=>S.phase==='serve' && p.team===S.serveTeam && p.idx===S.serverIdx[S.serveTeam];
@@ -2273,6 +2276,7 @@ buildDex();
 /* ---------- mobile: floating joystick on the left, skill buttons on the right ---------- */
 const isTouch=(()=>{ try{ return matchMedia('(pointer:coarse)').matches; }catch(e){ return false; } })();
 const tc=document.getElementById('tc');
+if(isTouch) document.body.classList.add('touch');
 // iPhone Safari never lets a web page go full screen; only a home-screen icon opens without the browser bars
 (()=>{
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -2394,7 +2398,7 @@ function pollPads(){
     Object.assign(prev,st);
   });
 }
-function menuButtons(){ const v=views[S.overlay]; return v?[...v.querySelectorAll('button')]:[]; }
+function menuButtons(){ const v=views[S.overlay]; return v?[...v.querySelectorAll('button')].filter(b=>b.offsetParent!==null):[]; }
 function padFocus(d){
   const bs=menuButtons(); if(!bs.length) return;
   document.body.classList.add('padnav');
