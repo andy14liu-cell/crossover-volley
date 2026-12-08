@@ -162,6 +162,14 @@ td:first-child{font-weight:900;white-space:nowrap}
 .note{color:var(--muted);font-size:13px;margin-top:10px}
 button.btn.wide{grid-column:1/-1;align-items:center;border-color:#5a4a22}
 /* sign-in: welcome window and account window */
+.netbox{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 4px}
+.netjoin{display:flex;flex-direction:column;gap:6px}
+.netjoin .nick{font-size:18px;padding:8px 10px;letter-spacing:.12em}
+.netroom{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:6px 0}
+.netroom span{color:var(--ink);font-size:14px}
+.netroom b{font-size:40px;letter-spacing:.18em;color:var(--gold);font-family:"Chakra Petch",sans-serif}
+#n-status.bad{color:#ff8a7a}
+@media (max-width:520px){ .netbox{grid-template-columns:1fr} }
 .acctline{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
 .acctline span{color:var(--ink);font-size:14px}
 .acctline b{color:var(--gold)}
@@ -241,6 +249,7 @@ body.touch #m-solo{grid-column:1/-1}
           <button class="btn" id="m-coop" data-mode="coop"><b>雙人合作</b><span>P1＋P2 同隊 對 電腦</span></button>
           <button class="btn" id="m-versus" data-mode="versus"><b>雙人對戰</b><span>P1 隊 對 P2 隊，各配一名電腦隊友</span></button>
           <button class="btn" id="m-watch" data-mode="watch"><b>觀戰</b><span>電腦 對 電腦，看招式怎麼組合</span></button>
+          <button class="btn wide" id="m-online"><b>線上對戰</b><span>輸入同一個房號，跟朋友連線對打</span></button>
           <button class="btn" id="m-dex"><b>招式圖鑑</b><span>每一招的動畫和按法</span></button>
           <button class="btn" id="m-opts"><b>開關設定</b><span>選要用哪些招式、道具、場景</span></button>
           <button class="btn wide" id="m-closet"><b>外觀・抽獎</b><span>換角色、配件、扣球特效和加油寵物</span></button>
@@ -251,6 +260,24 @@ body.touch #m-solo{grid-column:1/-1}
         <p class="padinfo" id="testInfo" hidden>測試版：所有角色、配件、寵物、扣球特效都已解鎖，入場券補到 99 張</p>
         <p class="acctline"><span id="acctText">玩家：<b>P1</b></span><button class="btn mini" id="m-acct"><b>帳號</b></button></p>
         <p class="padinfo" id="fsTip" hidden>iPhone 想全螢幕：在 Safari 按下方「分享」→「加入主畫面」，之後從桌面的排球圖示打開</p>
+      </div>
+      <div class="menu" id="netView" hidden>
+        <p class="eyebrow">線上對戰</p>
+        <h2>跟朋友用房號連線</h2>
+        <div class="netbox">
+          <button class="btn solo" id="n-host"><b>開房間</b><span>拿到房號，傳給朋友</span></button>
+          <div class="netjoin">
+            <input class="nick" id="n-code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="輸入 4 位數房號" autocomplete="off" enterkeyhint="go" aria-label="房號">
+            <button class="btn solo" id="n-join"><b>加入</b></button>
+          </div>
+        </div>
+        <div class="netroom" id="n-room" hidden>
+          <span>房號</span><b id="n-codeShow">----</b>
+          <button class="btn mini" id="n-copy"><b>複製邀請連結</b></button>
+        </div>
+        <p class="padinfo" id="n-status" role="status" aria-live="polite"></p>
+        <p class="hint">開房間的人是左邊的珊瑚隊，加入的人是右邊的鈷藍隊，各帶一名電腦隊友。</p>
+        <div class="row"><button class="btn solo" id="n-back"><b>返回</b></button></div>
       </div>
       <div class="menu" id="pauseView" hidden>
         <h2>暫停</h2>
@@ -494,7 +521,7 @@ const PITCH_RANGE={fast:[.55,.95],change:[.75,.95],split:[.55,.9],curve:[.1,.4],
 const PITCH_APEX={fast:250,change:270,split:290,curve:420,knuckle:300};
 const PITCH_NAME={fast:'快速直球！',change:'變速球！',split:'指叉球！',curve:'曲球！',knuckle:'蝴蝶球！'};
 const COUNTER={change:'chest',split:'dive',curve:'bump',knuckle:'chest'};
-const MODES={solo:[['p1',null],[null,null]],coop:[['p1','p2'],[null,null]],versus:[['p1',null],['p2',null]],watch:[[null,null],[null,null]],demo:[[null,null],[null,null]]};
+const MODES={solo:[['p1',null],[null,null]],coop:[['p1','p2'],[null,null]],versus:[['p1',null],['p2',null]],online:[['p1',null],['net',null]],watch:[[null,null],[null,null]],demo:[[null,null],[null,null]]};
 /* on/off switches for special moves, items and scene events (remembered in this browser) */
 const OPT_DEFS=[
   ['招式',[['chest','胸部停球'],['dive','棒球飛撲'],['alley','空中接力・灌籃'],['clutch','拉桿灌籃（假動作）'],['smash','羽球殺球'],['bicycle','倒掛金鉤'],['feint','假倒鉤（假動作）'],['tornado','旋風腿'],['header','頭槌'],['chop','桌球削球'],['bunt','棒球短打'],['golf','高爾夫揮桿'],['melon','西瓜障眼法'],['cannon','人體砲彈（合體技）'],['block','攔網']]],
@@ -645,7 +672,7 @@ const MAP={
 };
 const GAME_CODES=new Set([].concat(...Object.values(MAP).map(m=>[].concat(...Object.values(m)))).concat(['Space']));
 function mapFor(ctrl){
-  const parts = ctrl==='p2' ? [MAP.p2] : S.mode==='solo' ? [MAP.p1,MAP.p2,MAP.touch] : [MAP.p1,MAP.touch];
+  const parts = ctrl==='p2' ? [MAP.p2] : (S.mode==='solo'||S.mode==='online') ? [MAP.p1,MAP.p2,MAP.touch] : [MAP.p1,MAP.touch];
   for(let i=0;i<2;i++) if(padOwner(i)===ctrl) parts.push(MAP['pad'+i]);
   const m={l:[],r:[],u:[],d:[],hit:[],trick:[],item:[]};
   for(const p of parts) for(const k in m) m[k]=m[k].concat(p[k]);
@@ -656,6 +683,11 @@ function mapFor(ctrl){
 const S={phase:'menu',mode:'demo',score:[0,0],hype:[0,0],alley:[false,false],serveTeam:0,serverIdx:[0,0],served:[false,false],
   players:[],ball:null,timer:0,popups:[],marks:[],fx:[],banner:null,hint:null,pitchSel:2,paused:false,time:0,shake:0,hitstop:0,
   muted:false,aiSkill:0.8,aiBase:0.8,scene:null,rallyT:0,overlay:'menu'};
+/* online match: the host's browser runs the game; the guest sends its buttons and draws what the host sends.
+   role: null | 'host' | 'guest'.  The guest is always the 'net' player on the right (team 1). */
+const NET={role:null,peer:null,conn:null,code:'',live:false,seq:0,rseq:-1,rin:{b:0,c:[0,0,0]},used:[0,0,0],
+  tap:[0,0,0],looks:{},names:{},sfxQ:[],lastRx:0,lastTx:0,lastIn:'',started:false};
+const NET_BTN=['l','r','u','d','hit','trick','item'];
 
 function makePlayer(team,idx,ctrl){
   return {team,idx,ctrl,x:0,y:0,vx:0,vy:0,ground:true,inp:{l:false,r:false,u:false,d:false},ph:false,pt:false,hitE:false,trickE:false,
@@ -677,6 +709,7 @@ function newMatch(mode){
     solo:'F 觸球 · G 花式（網前＝攔網）· H 道具 · S＋G 倒鉤 · S＋按住 F 高爾夫 · F＋G 西瓜',
     coop:'P1：WASD＋F/G　P2：方向鍵＋. /　同隊合作',
     versus:'P1：WASD＋F/G　P2：方向鍵＋. /',
+    online:'線上對戰：WASD 或方向鍵移動 · F 觸球 · G 花式 · H 道具',
   };
   S.hint = hints[mode] ? {text:isTouch?'左半邊按住拖曳＝搖桿（往上推＝跳、往下拉＝下）· 右邊按鈕的名稱會隨情況變成能出的招':hints[mode],t:8} : null;
   setupServe();
@@ -1171,6 +1204,17 @@ function scorePoint(w,why){
   }
   sfx('whistle');
 }
+function showOver(){
+  const [a,c]=S.score, w=a>c?0:1;
+  recordMatch();
+  document.getElementById('overTitle').textContent=S.mode==='online'?(w===myTeam()?'你贏了！':'你輸了，再接再厲'):TEAMS[w].name+' 獲勝';
+  document.getElementById('overScore').textContent=a+' : '+c;
+  const again=document.getElementById('b-again'); if(again) again.disabled=false;
+  showOverlay('over');
+}
+const myTeam=()=>NET.role==='guest'?1:0;
+/* players controlled on this screen (the online opponent is not one of them) */
+const isLocal=p=>!!p.ctrl&&(NET.role==='guest'?p.ctrl==='net':p.ctrl!=='net');
 function fault(T,why){ scorePoint(1-T,why); }
 function land(x){
   const b=S.ball;
@@ -1187,16 +1231,22 @@ function afterPoint(){
   if(Math.max(a,c)>=WIN&&Math.abs(a-c)>=2){
     if(S.mode==='demo'){ newMatch('demo'); return; }
     S.phase='over';
-    recordMatch();
-    document.getElementById('overTitle').textContent=TEAMS[w].name+' 獲勝';
-    document.getElementById('overScore').textContent=a+' : '+c;
-    showOverlay('over'); return;
+    showOver(); return;
   }
   setupServe();
 }
 
 /* ---------- players ---------- */
+function readNet(p){
+  const n=NET.rin, h=!!(n.b&16), t=!!(n.b&32), it=!!(n.b&64);
+  p.inp.l=!!(n.b&1); p.inp.r=!!(n.b&2); p.inp.u=!!(n.b&4); p.inp.d=!!(n.b&8);
+  // taps arrive as running counts, so a quick press between two frames is never lost
+  const tp=i=>n.c[i]>NET.used[i];
+  p.hitE=(h&&!p.ph)||tp(0); p.trickE=(t&&!p.pt)||tp(1); p.itemE=(it&&!p.pi)||tp(2);
+  p.ph=h; p.pt=t; p.pi=it; NET.used=n.c.slice();
+}
 function readHuman(p){
+  if(p.ctrl==='net'){ readNet(p); return; }
   const m=mapFor(p.ctrl), on=a=>a.some(k=>keys.has(k)), tap=a=>a.some(k=>tapped.has(k));
   p.inp.l=on(m.l); p.inp.r=on(m.r); p.inp.u=on(m.u); p.inp.d=on(m.d);
   const h=on(m.hit), t=on(m.trick);
@@ -1596,6 +1646,7 @@ function noise(dur,vol,freq,freq1){
   s.connect(f).connect(g).connect(AC.destination); s.start(t); s.stop(t+dur);
 }
 function sfx(k){
+  if(NET.role==='host'&&NET.live&&NET.sfxQ.length<30) NET.sfxQ.push(k);
   if(!AC||S.muted||S.mode==='demo') return;
   if(AC.state!=='running'){ try{ AC.resume(); }catch(e){} }
   try{
@@ -2244,11 +2295,11 @@ function drawPlayer(c,p){
   c.font='700 12px "Chakra Petch",sans-serif';
   const tw=Math.max(38,Math.ceil(c.measureText(label).width)+14);
   c.fillStyle=tagCol; rr(c,ox-tw/2,ty-10,tw,20,6); c.fill();
-  if(p.ctrl){ c.beginPath(); c.moveTo(ox-6,ty+10); c.lineTo(ox+6,ty+10); c.lineTo(ox,ty+17); c.closePath(); c.fill(); }  // little arrow: this one is you
+  if(isLocal(p)){ c.beginPath(); c.moveTo(ox-6,ty+10); c.lineTo(ox+6,ty+10); c.lineTo(ox,ty+17); c.closePath(); c.fill(); }  // little arrow: this one is you
   c.font='700 12px "Chakra Petch",sans-serif'; c.fillStyle=p.ctrl&&look&&look.jersey&&isLight(look.jersey)?'#20244a':'#ffffff'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(label,ox,ty+1);
   c.globalAlpha=1;
   if(p.item) drawItemIcon(c,ox+tw/2+12,ty,p.item);
-  if(p.ctrl&&!p.act&&canBlockNow(p)) text(c,(isTouch&&p.ctrl==='p1'?'按':p.ctrl==='p2'?'/':'G')+' 攔網',ox,ty-22,13,'#ff7a3d','center',900);
+  if(isLocal(p)&&!p.act&&canBlockNow(p)) text(c,(isTouch&&p.ctrl!=='p2'?'按':p.ctrl==='p2'?'/':'G')+' 攔網',ox,ty-22,13,'#ff7a3d','center',900);
 }
 function drawSmear(c,p){
   const A=p.act; if(!A||!A.trail||A.trail.length<2) return;
@@ -2357,7 +2408,7 @@ function drawHUD(c){
       c.strokeStyle='rgba(255,255,255,.35)'; c.lineWidth=1; c.stroke(); }
   }
   const sv=S.players.find(isServer);
-  if(S.phase==='serve'&&sv&&sv.ctrl){
+  if(S.phase==='serve'&&sv&&sv.ctrl&&isLocal(sv)){
     const w=640, x0=cx-w/2, y0=462;
     c.fillStyle='rgba(9,11,28,.88)'; rr(c,x0,y0,w,68,12); c.fill(); c.strokeStyle='#ffc94d'; c.lineWidth=1.5; c.stroke();
     const cw=w/PITCHES.length;
@@ -2443,9 +2494,12 @@ function render(){
 let last=performance.now(), acc=0;
 function frame(now){
   let dt=(now-last)/1000; last=now; if(dt>0.1) dt=0.1;
-  const upright=document.body.classList.contains('mplay')&&innerHeight>innerWidth;  // phone held upright: wait
+  const upright=document.body.classList.contains('mplay')&&innerHeight>innerWidth&&!NET.live;  // phone held upright: wait (not online: the other player keeps going)
   pollPads();
-  if(!S.paused&&!upright){ acc+=dt; while(acc>=STEP){ step(STEP); acc-=STEP; } }
+  if(NET.role==='guest'&&NET.live) guestTick(dt);  // the host runs the match; this screen only sends buttons and draws
+  else if(!S.paused&&!upright){ acc+=dt; while(acc>=STEP){ step(STEP); acc-=STEP; } }
+  if(NET.role==='host'&&NET.live) hostSend(now);
+  if(NET.live&&now-NET.lastRx>8000) netLost('連線中斷了（太久沒收到對方的資料）');
   S.shake=Math.max(0,S.shake-dt);
   render();
   updateTouchLabels();
@@ -2454,7 +2508,7 @@ function frame(now){
 
 /* ---------- UI ---------- */
 const ov=document.getElementById('ov');
-const views={menu:document.getElementById('menuView'),pause:document.getElementById('pauseView'),over:document.getElementById('overView')};
+const views={net:document.getElementById('netView'),menu:document.getElementById('menuView'),pause:document.getElementById('pauseView'),over:document.getElementById('overView')};
 function showOverlay(kind){
   S.overlay=kind;
   ov.hidden=kind==='none';
@@ -2466,8 +2520,12 @@ let lastMode='solo';
 function start(mode){ audioOn(); lastMode=mode; newMatch(mode); showOverlay('none'); enterMobile(); try{ cv.focus({preventScroll:true}); }catch(e){} }
 for(const btn of document.querySelectorAll('[data-mode]')) btn.addEventListener('click',()=>start(btn.dataset.mode));
 document.getElementById('b-resume').addEventListener('click',()=>{ S.paused=false; showOverlay('none'); });
-document.getElementById('b-again').addEventListener('click',()=>start(lastMode));
-const toMenu=()=>{ S.paused=false; exitMobile(); newMatch('demo'); showOverlay('menu'); };
+document.getElementById('b-again').addEventListener('click',()=>{
+  if(NET.role==='guest'){ netSend({t:'again'}); document.getElementById('overReward').textContent='已經通知房主，等他按開始'; document.getElementById('b-again').disabled=true; return; }
+  if(lastMode==='online'&&!NET.live){ toMenu(); return; }
+  start(lastMode);
+});
+const toMenu=()=>{ netClose(); S.paused=false; exitMobile(); newMatch('demo'); showOverlay('menu'); };
 document.getElementById('b-menu1').addEventListener('click',toMenu);
 document.getElementById('b-menu2').addEventListener('click',toMenu);
 document.getElementById('m-opts').addEventListener('click',()=>{ const el=document.getElementById('opts'); if(el) el.scrollIntoView({behavior:reduceMotion?'auto':'smooth',block:'start'}); });
@@ -2493,7 +2551,7 @@ window.addEventListener('keyup',e=>{ if(!typing(e)) keys.delete(e.code); });
 const unlockAudio=()=>{ if(!AC||AC.state!=='running') audioOn(); };
 for(const ev of ['pointerdown','keydown','touchend']) window.addEventListener(ev,unlockAudio,{capture:true,passive:true});
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&AC&&AC.state!=='running') audioOn(); });
-window.addEventListener('blur',()=>{ keys.clear(); if(playing()&&S.phase!=='over'){ S.paused=true; showOverlay('pause'); } });
+window.addEventListener('blur',()=>{ keys.clear(); if(playing()&&S.phase!=='over'&&!NET.live){ S.paused=true; showOverlay('pause'); } });
 for(const btn of document.querySelectorAll('#tc .tb')){
   const k=btn.dataset.k;
   const down=e=>{ e.preventDefault(); audioOn(); keys.add(k); tapped.add(k); btn.classList.add('on'); try{btn.setPointerCapture(e.pointerId);}catch(_){} };
@@ -2506,6 +2564,205 @@ for(const btn of document.querySelectorAll('#tc .tb')){
 try{ new ResizeObserver(resize).observe(stage); }catch(e){ window.addEventListener('resize',resize); }
 resize();
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(drawBG).catch(()=>{});
+
+/* ---------- online match by room code ----------
+   PeerJS's free server only introduces the two browsers by room code; after that the match goes
+   straight between them (or through PeerJS's free relay when a network blocks a direct link).
+   The host's browser runs the whole game; the guest sends its buttons and draws what the host sends. */
+const NET_VER=1, ROOM_PREFIX='crossover-volley-room-', PEER_JS='https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js';
+function netStatus(t,bad){ const el=document.getElementById('n-status'); el.textContent=t||''; el.classList.toggle('bad',!!bad); }
+function loadPeer(){
+  if(window.Peer) return Promise.resolve();
+  return new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.src=PEER_JS; sc.onload=()=>window.Peer?res():rej(new Error('peer')); sc.onerror=()=>rej(new Error('load')); document.head.appendChild(sc); });
+}
+function netReset(){
+  Object.assign(NET,{role:null,peer:null,conn:null,code:'',live:false,started:false,shown:false,seq:0,rseq:-1,rin:{b:0,c:[0,0,0]},used:[0,0,0],
+    tap:[0,0,0],looks:{},names:{},sfxQ:[],lastIn:'',lastTx:0,z:false,zBusy:0});
+}
+function netSend(m){ const c=NET.conn; if(c&&c.open) try{ c.send(JSON.stringify(m)); }catch(e){} }
+/* match state is squeezed (about 3.5× smaller) so a phone on mobile data uses far less */
+async function zip(txt){ const cs=new CompressionStream('deflate-raw'), w=cs.writable.getWriter(); w.write(new TextEncoder().encode(txt)); w.close(); return new Response(cs.readable).arrayBuffer(); }
+async function unzip(buf){ const ds=new DecompressionStream('deflate-raw'), w=ds.writable.getWriter(); w.write(buf); w.close(); return new Response(ds.readable).text(); }
+function netRecv(c,d){
+  if(typeof d==='string'){ let m; try{ m=JSON.parse(d); }catch(e){ return; } onNet(m); return; }
+  if(!(d instanceof ArrayBuffer||ArrayBuffer.isView(d))||!window.DecompressionStream) return;
+  unzip(d).then(t=>{ if(NET.conn===c) onNet(JSON.parse(t)); }).catch(()=>{});
+}
+function netClose(){
+  if(NET.conn) netSend({t:'bye'});
+  const pr=NET.peer, cn=NET.conn;
+  netReset();
+  if(pr||cn) setTimeout(()=>{ try{ cn&&cn.close(); }catch(e){} try{ pr&&pr.destroy(); }catch(e){} },200);
+}
+/* the other side left or the link broke: back to the room screen with a message */
+function netLost(msg){
+  if(!NET.role) return;
+  const inMatch=NET.shown||NET.role==='host'&&NET.live;
+  netClose();
+  if(inMatch||S.mode==='online'){ S.paused=false; exitMobile(); newMatch('demo'); }
+  openNet(); netStatus(msg,true);
+}
+function netErr(e){
+  const t=e&&e.type;
+  if(t==='peer-unavailable') return '找不到這個房號。請確認號碼，或請朋友先按「開房間」';
+  if(t==='browser-incompatible') return '這個瀏覽器不支援線上對戰，請換 Chrome、Safari 或 Edge';
+  if(t==='network'||t==='server-error'||t==='socket-error'||t==='socket-closed') return '連不上線上對戰服務，請檢查網路後再試';
+  return '連線失敗，請再試一次';
+}
+const cleanName=n=>String(n==null?'':n).replace(/[\u0000-\u001f]/g,'').slice(0,8);
+function cleanLook(l){
+  const o={}; if(!l||typeof l!=='object') return o;
+  for(const k of ['char','hat','glasses','band','pet','fx']) if(typeof l[k]==='string'&&l[k].length<40) o[k]=l[k];
+  if(typeof l.jersey==='string'&&/^#[0-9a-fA-F]{3,8}$/.test(l.jersey)) o.jersey=l.jersey;
+  return o;
+}
+const myNick=()=>cleanName(SAVE&&SAVE.nick)||(NET.role==='guest'?'P2':'P1');
+const myLook=()=>cleanLook(SAVE&&SAVE.look&&SAVE.look.p1);
+function openNet(){
+  document.getElementById('n-room').hidden=!NET.code;
+  netStatus('');
+  showOverlay('net');
+}
+function bindConn(c){
+  NET.conn=c;
+  c.on('open',()=>{ if(NET.conn!==c) return; NET.lastRx=performance.now(); netStatus('已連線，準備開始…'); netSend({t:'hello',v:NET_VER,name:myNick(),look:myLook(),z:!!window.DecompressionStream}); });
+  c.on('data',d=>{ if(NET.conn===c) netRecv(c,d); });
+  c.on('close',()=>{ if(NET.conn===c) netLost('對手離開了房間'); });
+  c.on('error',()=>{ if(NET.conn===c) netLost('連線中斷了'); });
+}
+async function hostRoom(){
+  netClose(); document.getElementById('n-room').hidden=true; document.getElementById('n-codeShow').textContent='----'; netStatus('開房間中…');
+  try{ await loadPeer(); }catch(e){ netStatus('連不上線上對戰服務。請確認網路，或改用網站版打開遊戲',true); return; }
+  NET.role='host';
+  const tryCode=left=>{
+    const code=String(1000+Math.floor(Math.random()*9000));
+    let pr; try{ pr=new Peer(ROOM_PREFIX+code,{debug:0}); }catch(e){ netStatus(netErr({type:'browser-incompatible'}),true); return; }
+    NET.peer=pr;
+    pr.on('open',()=>{ if(NET.peer!==pr) return; NET.code=code;
+      document.getElementById('n-codeShow').textContent=code; document.getElementById('n-room').hidden=false;
+      netStatus('把房號（或邀請連結）傳給朋友，等他加入…'); });
+    pr.on('connection',c=>{
+      if(NET.peer!==pr) return;
+      if(NET.conn){ c.on('open',()=>{ try{ c.send(JSON.stringify({t:'full'})); }catch(e){} setTimeout(()=>{ try{ c.close(); }catch(e){} },300); }); return; }
+      bindConn(c);
+    });
+    pr.on('error',e=>{
+      if(NET.peer!==pr) return;
+      if(e.type==='unavailable-id'&&left>0){ try{ pr.destroy(); }catch(_){} tryCode(left-1); return; }
+      if(NET.live) netLost('連線中斷了'); else netStatus(netErr(e),true);
+    });
+  };
+  tryCode(6);
+}
+async function joinRoom(code){
+  code=String(code||'').replace(/\D/g,'');
+  if(code.length!==4){ netStatus('房號是 4 位數字',true); return; }
+  netClose(); document.getElementById('n-room').hidden=true; netStatus('連線中…');
+  try{ await loadPeer(); }catch(e){ netStatus('連不上線上對戰服務。請確認網路，或改用網站版打開遊戲',true); return; }
+  NET.role='guest';
+  let pr; try{ pr=new Peer({debug:0}); }catch(e){ netStatus(netErr({type:'browser-incompatible'}),true); return; }
+  NET.peer=pr;
+  pr.on('open',()=>{
+    if(NET.peer!==pr) return;
+    bindConn(pr.connect(ROOM_PREFIX+code,{reliable:false,serialization:'raw'}));
+    setTimeout(()=>{ if(NET.peer===pr&&!NET.live) netStatus('連不上對方。請確認房號，或請房主重新開房間',true); },15000);
+  });
+  pr.on('error',e=>{ if(NET.peer!==pr) return; if(NET.live) netLost('連線中斷了'); else netStatus(netErr(e),true); });
+}
+function onNet(d){
+  if(!d||typeof d!=='object') return;
+  NET.lastRx=performance.now();
+  if(d.t==='hello'){
+    if(d.v!==NET_VER){ netLost('兩邊的遊戲版本不同，請兩邊都重新整理網頁再試'); return; }
+    const me=NET.role==='host'?'p1':'net', other=NET.role==='host'?'net':'p1';
+    NET.names[me]=myNick(); NET.names[other]=cleanName(d.name)||(other==='net'?'P2':'P1');
+    NET.looks[me]=myLook(); NET.looks[other]=cleanLook(d.look);
+    NET.live=true; NET.started=true; NET.z=NET.role==='host'&&!!d.z&&!!window.CompressionStream; NET.zBusy=0;
+    if(NET.role==='host'){ start('online'); S.banner={text:'對手：'+NET.names.net,sub:'房號 '+NET.code,t:2.4,color:TEAMS[1].c}; }
+    else netStatus('已連線，等房主那邊開始…');
+    return;
+  }
+  if(d.t==='bye'){ netLost('對手離開了房間'); return; }
+  if(d.t==='full'){ netClose(); netStatus('這個房間已經有兩個人了',true); return; }
+  if(NET.role==='host'){
+    if(d.t==='in'&&typeof d.s==='number'&&d.s>NET.rseq&&Array.isArray(d.c)){
+      NET.rseq=d.s; NET.rin={b:d.b|0,c:[0,1,2].map(i=>Math.max(d.c[i]|0,NET.used[i]))};
+    } else if(d.t==='again'&&S.phase==='over'&&NET.live){ start('online'); }
+  } else if(d.t==='st'){
+    if(Array.isArray(d.q)) for(const k of d.q) if(typeof k==='string') sfx(k);
+    if(typeof d.s==='number'&&d.s>NET.rseq&&d.d&&typeof d.d==='object'){ NET.rseq=d.s; applySnap(d.d); }
+  }
+}
+/* ---- host → guest: the whole match state, players referenced by number, catalog items by id ---- */
+const NET_SKIP=new Set(['ai','hint','overlay','paused','muted','aiBase']);
+let CAT_OBJ=null;
+function enc(v,d){
+  if(typeof v==='number') return Number.isFinite(v)?Math.round(v*100)/100:(v>0?1e9:-1e9);
+  if(typeof v==='function'||v===undefined) return undefined;
+  if(v===null||typeof v!=='object') return v;
+  if(d>9) return null;
+  if(d>2){ const pi=S.players.indexOf(v); if(pi>=0) return {$p:pi}; }
+  if(!CAT_OBJ){ CAT_OBJ=new Map(); for(const [k,l] of [['chr',CHARS],['acc',ACCS],['pet',PETS],['fx',FXS]]) for(const it of l) CAT_OBJ.set(it,[k,it.id]); }
+  const ck=CAT_OBJ.get(v); if(ck) return {$k:ck[0],id:ck[1]};
+  if(Array.isArray(v)) return v.map(x=>{ const e=enc(x,d+1); return e===undefined?null:e; });
+  const o={}; for(const k in v){ if(NET_SKIP.has(k)) continue; const e=enc(v[k],d+1); if(e!==undefined) o[k]=e; }
+  return o;
+}
+function hostSend(now){
+  const c=NET.conn; if(!c||!c.open||now-NET.lastTx<15) return;
+  const dc=c.dataChannel; if(dc&&dc.bufferedAmount>256*1024) return;  // slow link: skip a frame instead of piling up
+  if(NET.z&&NET.zBusy>2) return;
+  NET.lastTx=now;
+  const txt=JSON.stringify({t:'st',s:++NET.seq,d:enc(S,0),q:NET.sfxQ}); NET.sfxQ=[];
+  if(!NET.z){ try{ c.send(txt); }catch(e){} return; }
+  NET.zBusy++;
+  zip(txt).then(b=>{ NET.zBusy--; if(NET.conn===c&&c.open) try{ c.send(b); }catch(e){} },()=>{ NET.zBusy--; try{ c.send(txt); }catch(e){} });
+}
+function applySnap(d){
+  const ps=Array.isArray(d.players)?d.players:[];
+  const BY={chr:CHAR_BY,acc:ACC_BY,pet:PET_BY,fx:FX_BY};
+  const fix=o=>{ for(const k in o){ const v=o[k]; if(v&&typeof v==='object'){
+    if('$p' in v) o[k]=ps[v.$p]||null; else if('$k' in v) o[k]=(BY[v.$k]&&BY[v.$k][v.id])||null; else fix(v); } } };
+  fix(d);
+  for(const p of ps) p.ai={tx:p.x,rt:0,seen:-1,freeze:0,plan:null,planId:-1,perf:true,holdT:0.2};
+  const wasOver=S.phase==='over';
+  for(const k in d) S[k]=d[k];
+  if(!NET.shown){
+    NET.shown=true; lastMode='online'; showOverlay('none'); enterMobile();
+    S.hint={text:isTouch?'左半邊按住拖曳＝搖桿（往上推＝跳、往下拉＝下）· 右邊按鈕的名稱會隨情況變成能出的招':'線上對戰：WASD 或方向鍵移動 · F 觸球 · G 花式 · H 道具',t:8};
+    try{ cv.focus({preventScroll:true}); }catch(e){}
+  }
+  if(S.phase==='over'&&!wasOver) showOver();
+  else if(wasOver&&S.phase!=='over'&&S.overlay==='over') showOverlay('none');
+}
+/* ---- guest → host: buttons held, plus running counts of taps ---- */
+function guestTick(dt){
+  if(S.hint){ S.hint.t-=dt; if(S.hint.t<=0) S.hint=null; }  // the hint is this screen's own; everything else comes from the host
+  const m=mapFor('p1'), on=a=>a.some(k=>keys.has(k)), tap=a=>a.some(k=>tapped.has(k));
+  let b=0; NET_BTN.forEach((k,i)=>{ if(on(m[k])) b|=1<<i; });
+  if(tap(m.hit)) NET.tap[0]++; if(tap(m.trick)) NET.tap[1]++; if(tap(m.item)) NET.tap[2]++;
+  tapped.clear();
+  const key=b+'|'+NET.tap.join(','), now=performance.now();
+  if(key!==NET.lastIn||now-NET.lastTx>50){ NET.lastIn=key; NET.lastTx=now; netSend({t:'in',s:++NET.seq,b,c:NET.tap.slice()}); }
+}
+document.getElementById('m-online').addEventListener('click',()=>{ if(!NET.live) openNet(); });
+document.getElementById('n-host').addEventListener('click',()=>{ audioOn(); hostRoom(); });
+document.getElementById('n-join').addEventListener('click',()=>{ audioOn(); joinRoom(document.getElementById('n-code').value); });
+document.getElementById('n-code').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); audioOn(); joinRoom(e.target.value); } });
+document.getElementById('n-code').addEventListener('input',e=>{ const v=e.target.value.replace(/\D/g,'').slice(0,4); if(v!==e.target.value) e.target.value=v; });
+document.getElementById('n-back').addEventListener('click',()=>{ netClose(); showOverlay('menu'); });
+document.getElementById('n-copy').addEventListener('click',()=>{
+  const url=location.origin+location.pathname+'?room='+NET.code;
+  const done=()=>netStatus('邀請連結已複製，貼給朋友就好。等他加入…');
+  try{ navigator.clipboard.writeText(url).then(done,()=>netStatus('請朋友打開遊戲 → 線上對戰 → 輸入房號 '+NET.code)); }
+  catch(e){ netStatus('請朋友打開遊戲 → 線上對戰 → 輸入房號 '+NET.code); }
+});
+window.addEventListener('pagehide',()=>{ if(NET.conn) netSend({t:'bye'}); });
+/* opened from an invite link (?room=1234): go straight to the room screen with the number filled in */
+function roomLink(){
+  const m=/[?&]room=(\d{4})\b/.exec(location.search); if(!m) return;
+  document.getElementById('n-code').value=m[1]; openNet(); netStatus('朋友邀請你加入房間 '+m[1]+'，按「加入」開始');
+}
 
 /* ---------- move encyclopedia: looping animations built from the same skeleton ---------- */
 const CV_GY=222, CV_OX=110;
@@ -2801,13 +3058,13 @@ joyZone.addEventListener('pointermove',e=>{
 });
 const joyUp=e=>{ if(e.pointerId===joyId) releaseJoy(); };
 joyZone.addEventListener('pointerup',joyUp); joyZone.addEventListener('pointercancel',joyUp); joyZone.addEventListener('lostpointercapture',joyUp);
-document.getElementById('tcPause').addEventListener('click',()=>{ if(S.overlay==='none'&&S.phase!=='over'){ S.paused=true; showOverlay('pause'); } });
+document.getElementById('tcPause').addEventListener('click',()=>{ if(S.overlay==='none'&&S.phase!=='over'){ S.paused=!NET.live; showOverlay('pause'); } });
 /* button names follow the situation, like skill icons in a mobile action game */
 const tbHit=document.getElementById('tbHit'), tbTrick=document.getElementById('tbTrick'), tbItem=document.getElementById('tbItem');
 let lastLabels='';
 function updateTouchLabels(){
   if(tc.hidden) return;
-  const p=S.players.find(o=>o.ctrl==='p1'); if(!p) return;
+  const p=S.players.find(o=>o.ctrl===(NET.role==='guest'?'net':'p1')); if(!p) return;
   const b=S.ball, down=keys.has('TD')||keys.has('KeyS'), up=keys.has('TU')||keys.has('KeyW');
   const fwdH=p.team===0?(keys.has('TR')||keys.has('KeyD')):(keys.has('TL')||keys.has('KeyA'));
   const backH=p.team===0?(keys.has('TL')||keys.has('KeyA')):(keys.has('TR')||keys.has('KeyD'));
@@ -2840,7 +3097,7 @@ function updateTouchLabels(){
 /* ---------- controllers: PS5 DualSense / Xbox in the browser's standard layout ----------
    ✕ jump · □ hit · ○ trick · △ item · L1 (or stick down) = "down" · left stick / d-pad move · OPTIONS pause */
 function togglePause(){
-  if(S.overlay==='none'&&S.mode!=='demo'&&S.phase!=='over'){ S.paused=true; showOverlay('pause'); }
+  if(S.overlay==='none'&&S.mode!=='demo'&&S.phase!=='over'){ S.paused=!NET.live; showOverlay('pause'); }  // online: the match keeps going
   else if(S.overlay==='pause'){ S.paused=false; showOverlay('none'); }
 }
 let padCount=0, padBlocked=false;
@@ -2990,7 +3247,7 @@ function persist(){
   try{ localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE)); }catch(e){}
   if(cloudPush) cloudPush();
 }
-function nameOf(ctrl){ return ctrl==='p1'?((SAVE&&SAVE.nick)||'P1'):String(ctrl).toUpperCase(); }
+function nameOf(ctrl){ if(S.mode==='online'&&NET.names[ctrl]) return NET.names[ctrl]; return ctrl==='p1'?((SAVE&&SAVE.nick)||'P1'):String(ctrl).toUpperCase(); }
 function loadSave(raw){
   let s=null; try{ s=raw!==undefined?raw:JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); }catch(e){}
   saveLoading=true;
@@ -3012,9 +3269,9 @@ function loadSave(raw){
   saveLoading=false;
 }
 loadSave();
-if(TEST_ALL) document.getElementById('testInfo').hidden=false;
+if(TEST_ALL){ document.getElementById('testInfo').hidden=false; window.__cv={S,NET}; }  // test copies only: lets tests look inside
 function lookOf(ctrl){
-  const l=SAVE&&SAVE.look[ctrl]; if(!l) return null;
+  const l=S.mode==='online'&&(ctrl==='p1'||ctrl==='net')?NET.looks[ctrl]:SAVE&&SAVE.look[ctrl]; if(!l) return null;
   return {char:CHAR_BY[l.char]||CHARS[0], fx:FX_BY[l.fx]||null, jersey:l.jersey, hat:ACC_BY[l.hat]||null, glasses:ACC_BY[l.glasses]||null, band:ACC_BY[l.band]||null, pet:PET_BY[l.pet]||null};
 }
 
@@ -3204,7 +3461,7 @@ function drawStandPets(c){
 /* ---- tickets: one for every 10 finished matches ---- */
 function recordMatch(){
   const el=document.getElementById('overReward');
-  if(!(S.mode==='solo'||S.mode==='coop'||S.mode==='versus')){ if(el) el.textContent=''; return; }
+  if(!(S.mode==='solo'||S.mode==='coop'||S.mode==='versus'||S.mode==='online')){ if(el) el.textContent=''; return; }
   SAVE.matches++;
   let msg;
   if(SAVE.matches%10===0){ SAVE.tickets++; msg='完成第 '+SAVE.matches+' 場，拿到 1 張入場券！'; }
@@ -3553,13 +3810,13 @@ if(canCloud) fbLoad().catch(()=>{ ACCT.offline=true; refreshAcct(); });
 
 function boot(data){
   data=data||{};
-  if(data.mode&&data.mode!=='demo'&&MODES[data.mode]){
+  if(data.mode&&data.mode!=='demo'&&data.mode!=='online'&&MODES[data.mode]){
     lastMode=data.mode; newMatch(data.mode);
     if(Array.isArray(data.score)) S.score=data.score.slice(0,2);
     if(Array.isArray(data.hype)) S.hype=data.hype.slice(0,2);
     if(data.serveTeam===0||data.serveTeam===1){ S.serveTeam=data.serveTeam; setupServe(); }
     S.hint=null; showOverlay('none');
-  } else { newMatch('demo'); showOverlay('menu'); }
+  } else { newMatch('demo'); showOverlay('menu'); roomLink(); }
   requestAnimationFrame(t=>{ last=t; frame(t); });
 }
 try{ window.claude?.hot?.snapshot?.(()=>({mode:S.mode,score:S.score,hype:S.hype,serveTeam:S.serveTeam})); }catch(e){}
