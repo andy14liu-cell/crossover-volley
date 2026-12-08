@@ -14,6 +14,12 @@
   color-scheme:dark;
 }
 html,body{background:var(--arena);color:var(--ink)}
+/* phones: no double-tap zoom, no bigger text after turning the phone sideways */
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* no text selection, magnifier or "Copy / Look Up" bubble when a finger stays on the game */
+.stage,.tc,.tc *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.stage input{-webkit-user-select:text;user-select:text}  /* Safari will not type into a box whose parent blocks selection */
+body.mplay{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
 body{font-family:var(--font-body);font-size:15px;line-height:1.65}
 .wrap{max-width:1180px;margin:0 auto;padding-block:20px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:22px}
 header{display:flex;align-items:baseline;justify-content:space-between;gap:6px 16px;flex-wrap:wrap}
@@ -246,6 +252,7 @@ body.touch #m-solo{grid-column:1/-1}
         <p class="padinfo" id="ticketInfo"></p>
         <p class="padinfo" id="testInfo" hidden>測試版：所有角色、配件、寵物、扣球特效都已解鎖，入場券補到 99 張</p>
         <p class="acctline"><span id="acctText">玩家：<b>P1</b></span><button class="btn mini" id="m-acct"><b>帳號</b></button></p>
+        <p class="acctline" id="installLine" hidden><button class="btn mini" id="m-install"><b>安裝到手機桌面</b></button></p>
         <p class="padinfo" id="fsTip" hidden>iPhone 想全螢幕：在 Safari 按下方「分享」→「加入主畫面」，之後從桌面的排球圖示打開</p>
       </div>
       <div class="menu" id="netView" hidden>
@@ -3014,6 +3021,19 @@ if(isTouch) document.body.classList.add('touch');
   const home=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches);
   const el=document.getElementById('fsTip'); if(el) el.hidden=!(ios&&topLevel&&!home);
 })();
+/* while playing on a phone: two fingers (stick + button) must never zoom the page, and a long press must not open a menu */
+const inPlay=()=>document.body.classList.contains('mplay');
+for(const ev of ['gesturestart','gesturechange']) document.addEventListener(ev,e=>{ if(inPlay()) e.preventDefault(); },{passive:false});
+document.addEventListener('touchmove',e=>{ if(inPlay()&&e.touches.length>1) e.preventDefault(); },{passive:false});
+document.addEventListener('contextmenu',e=>{ if(inPlay()||e.target.closest('.stage')) e.preventDefault(); });
+/* Android Chrome: instead of its own "install app" bar popping up mid-game, offer a button in the menu */
+let installEvt=null;
+window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); installEvt=e; document.getElementById('installLine').hidden=false; });
+document.getElementById('m-install').addEventListener('click',()=>{
+  if(!installEvt) return; const e=installEvt; installEvt=null; document.getElementById('installLine').hidden=true;
+  try{ e.prompt(); }catch(_){}
+});
+window.addEventListener('appinstalled',()=>{ installEvt=null; document.getElementById('installLine').hidden=true; });
 function enterMobile(){
   if(!isTouch) return;
   document.body.classList.add('mplay'); tc.hidden=false; lastLabels='';
